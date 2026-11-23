@@ -1,6 +1,7 @@
 from functools import lru_cache
+from typing import Literal, Self
 
-from pydantic import SecretStr
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -19,6 +20,11 @@ class Settings(BaseSettings):
     risk_retry_initial_wait: float = 0.2
     risk_retry_max_wait: float = 2.0
 
+    # Order command gateway configuration
+    order_command_backend: Literal["local", "grpc"] = "local"
+    order_command_grpc_target: str | None = None
+    order_command_timeout_seconds: float = 3.0
+
     # LLM configuration
     openai_api_key: SecretStr
     llm_model: str
@@ -32,6 +38,15 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env", env_file_encoding="utf-8", extra="ignore"
     )
+
+    @model_validator(mode="after")
+    def _require_grpc_target(self) -> Self:
+        if self.order_command_backend == "grpc" and not self.order_command_grpc_target:
+            raise ValueError(
+                "ORDER_COMMAND_GRPC_TARGET is required "
+                "when ORDER_COMMAND_BACKEND=grpc"
+            )
+        return self
 
 
 @lru_cache

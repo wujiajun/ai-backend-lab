@@ -1,6 +1,7 @@
 from collections.abc import AsyncGenerator
 from contextlib import AsyncExitStack, asynccontextmanager
 
+import grpc
 import httpx
 from fastapi import FastAPI
 from openai import AsyncOpenAI
@@ -51,6 +52,14 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             )
             app.state.http_client = http_client
             app.state.openai_client = openai_client
+
+            app.state.order_command_grpc_channel = None
+            if settings.order_command_backend == "grpc":
+                target = settings.order_command_grpc_target
+                assert target is not None  # guaranteed by Settings validation
+                app.state.order_command_grpc_channel = await stack.enter_async_context(
+                    grpc.aio.insecure_channel(target)
+                )
 
             yield
     finally:
