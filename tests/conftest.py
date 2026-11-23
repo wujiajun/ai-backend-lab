@@ -88,4 +88,4 @@ def uow_session_factory():
 
     yield factory
 
-    engine.dispose
+    engine.dispose()
