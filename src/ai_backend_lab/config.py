@@ -4,6 +4,8 @@ from typing import Literal, Self
 from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+OrderCommandBackend = Literal["local", "grpc"]
+
 
 class Settings(BaseSettings):
     app_env: str = "development"
@@ -21,7 +23,7 @@ class Settings(BaseSettings):
     risk_retry_max_wait: float = 2.0
 
     # Order command gateway configuration
-    order_command_backend: Literal["local", "grpc"] = "local"
+    order_command_backend: OrderCommandBackend = "local"
     order_command_grpc_target: str | None = None
     order_command_timeout_seconds: float = 3.0
 

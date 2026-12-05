@@ -87,6 +87,7 @@ OrderAssistantServiceDep = Annotated[
 
 
 def get_agent_run_service(
+    request: Request,
     llm: LLMGatewayDep,
     risk_gateway: RiskGatewayDep,
 ) -> AgentRunService:
@@ -97,6 +98,9 @@ def get_agent_run_service(
         llm=llm,
         risk_gateway=risk_gateway,
         max_steps=settings.agent_max_steps,
+        order_command_backend=settings.order_command_backend,
+        grpc_channel=request.app.state.order_command_grpc_channel,
+        order_command_timeout_seconds=settings.order_command_timeout_seconds,
     )
 
 
