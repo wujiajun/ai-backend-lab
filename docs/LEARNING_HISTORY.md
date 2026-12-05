@@ -30,7 +30,7 @@ A completed learning lesson does not automatically mean every related production
 
 ## 3. Day 1 — Python Project Setup and First Function
 
-**Status:** Exercise started; formal completion not confirmed.
+**Status:** Superseded (closed 2026-12-05). The exercise was started; formal completion was never confirmed. The user decided not to recover it further, because the skills are covered by Day 3A onward. Not counted as completed or as pending.
 
 ### Known topics
 
@@ -69,13 +69,13 @@ The historical record does not confirm formal lesson completion.
 
 ## 4. Day 2 — Historical Record Not Recovered
 
-**Status:** Unknown.
+**Status:** Permanently missing (closed 2026-12-05).
 
 The detailed Day 2 lesson title and learning content were not recovered from the available historical records.
 
 Do not invent a Day 2 topic.
 
-Preserve the Day 2 placeholder until the original conversation, notes, or repository history can be recovered.
+Preserve the Day 2 placeholder. A search of the user's ChatGPT history on 2026-12-05 (partial index and summaries, not verbatim transcripts) found no record, and the user decided not to export the full history. Day 2 is excluded from progress counts.
 
 ## 5. Day 3A — Python OOP and Domain Model
 
@@ -158,11 +158,13 @@ The historical record indicates that the original Day 4.1–4.4 numbering was re
 
 Do not duplicate these lessons in the current curriculum.
 
+Corroborated by a search of the user's ChatGPT history on 2026-12-05 (partial index and summaries, not verbatim transcripts): a 2026-09-24 record accepts Day 3A (Python OOP / domain model) and Day 3B (pyproject.toml, uv, pytest, unit and exception tests, refactor), and states that Day 3B renumbered former Day 4.1–4.4.
+
 ### Day 4.5–4.6
 
-**Status:** Unknown.
+**Status:** Permanently missing (closed 2026-12-05).
 
-The exact historical lesson titles and completion states were not recovered.
+The exact historical lesson titles and completion states were not recovered. A search of the user's ChatGPT history on 2026-12-05 (partial index and summaries, not verbatim transcripts) found nothing. Excluded from progress counts.
 
 Do not invent their content.
 
@@ -229,7 +231,7 @@ Topics:
 
 ### Day 5.4 — Domain Exception Mapping
 
-**Status:** Completion status not recovered.
+**Status:** Historical completion not recovered; remedial verification by code review scheduled before Day 11.8a (decided 2026-12-05).
 
 Known topic:
 
@@ -239,7 +241,7 @@ Known topic:
 
 ### Day 5.5 — Dependency Injection
 
-**Status:** Completion status not recovered.
+**Status:** Historical completion not recovered; remedial verification by code review scheduled before Day 11.8a (decided 2026-12-05).
 
 Known topic:
 
@@ -249,7 +251,7 @@ Known topic:
 
 ### Day 5.6 — Repository Pattern
 
-**Status:** Completion status not recovered.
+**Status:** Historical completion not recovered; remedial verification by code review scheduled before Day 11.8a (decided 2026-12-05). The 2026-12-05 ChatGPT history search found only a 2026-09-28 discussion of an InMemory repository kept as a test fake and a later UoW refactor, which does not prove Day 5.6 completion.
 
 Known topic:
 
@@ -1039,22 +1041,22 @@ Topics:
 
 | Day / Section | Historical status |
 |---|---|
-| Day 1 | Exercise started; formal completion unknown |
-| Day 2 | Historical content not recovered |
+| Day 1 | Superseded by later lessons (closed 2026-12-05) |
+| Day 2 | Permanently missing (closed 2026-12-05) |
 | Day 3A | Completed |
 | Day 3B | Completed |
 | Day 4.1–4.4 | Reorganized into Day 3B |
-| Day 4.5–4.6 | Unknown |
+| Day 4.5–4.6 | Permanently missing (closed 2026-12-05) |
 | Day 4.7 | Completed |
 | Day 5.1–5.3 | Completed |
-| Day 5.4–5.6 | Completion not confirmed |
+| Day 5.4–5.6 | Completion not confirmed; remedial verification in progress |
 | Day 6.1–6.10 | Completed |
 | Day 7.1–7.10 | Completed |
 | Day 8.1–8.11 | Completed |
 | Day 9.1–9.15 | Completed |
 | Day 10.1–10.15 | Completed |
 | Day 11.1–11.6 | Completed |
-| Day 11.7 | In progress at last recorded checkpoint |
+| Day 11.7 | Completed (11.7a, 11.7b-1, 11.7b-2; see ROADMAP Section 11) |
 | Day 11.8–11.15 | Planned |
 
 ## 16. Historical Record Integrity Rules
@@ -1063,12 +1065,11 @@ This document is reconstructed from available historical learning records and re
 
 Some lesson titles or completion states were not recovered.
 
-The following must remain explicitly unknown until supporting evidence is found:
+On 2026-12-05 the user closed the historical gaps without exporting the full ChatGPT history:
 
-- Day 2 detailed content.
-- Day 4.5–4.6 detailed content.
-- Day 5.4–5.6 completion status.
-- Formal Day 1 completion status.
+- Day 2 and Day 4.5–4.6: permanently missing; never invent their content.
+- Day 1: superseded by later lessons.
+- Day 5.4–5.6: historical completion stays unknown; current understanding is verified by a remedial code-review lesson, and the result is recorded with its date and method rather than as historical completion.
 
 Do not fill these gaps with a newly invented curriculum.
 

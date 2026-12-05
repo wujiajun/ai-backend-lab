@@ -509,6 +509,16 @@ Reasoning: reliability work needs test protection first, and RAG, MCP, and evalu
 | 11.14 | Resilient cancel flow |
 | 11.15 | Day 11 wrap-up; resume "can say / cannot say" list |
 
+### 11.1a Remedial verification (before 11.8a, decided 2026-12-05)
+
+Historical completion of Day 5.4–5.6 was never confirmed. Instead of re-teaching, each is verified by reading the existing code and explaining its design. These keep their historical numbers and are not new Day 11 lessons.
+
+| Lesson | Content | Code read |
+|---|---|---|
+| 5.4 (review) | Domain exception mapping | `api/errors.py`, `domain/exceptions.py`, `application/exceptions.py` |
+| 5.5 (review) | Dependency injection | `api/dependencies.py`, `composition.py` |
+| 5.6 (review) | Repository pattern | `application/ports/repositories.py`, `infrastructure/database/repositories.py`, `tests/fakes/repositories.py` |
+
 ### 11.2 Day 12–22
 
 Each Day is expected to take about 8–12 lessons; detailed lessons are defined when the Day starts.
