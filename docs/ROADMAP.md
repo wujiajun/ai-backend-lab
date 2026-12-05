@@ -493,7 +493,8 @@ Reasoning: reliability work needs test protection first, and RAG, MCP, and evalu
 |---|---|
 | 11.6f | Repair 13 stale tests (11 missing `execution_store`, 2 missing `run_id`); Fake vs Mock; document `TEST_DATABASE_URL` |
 | 11.7a | Read `OrderCommandGateway`, Local and gRPC adapters; `grpc.aio` execution model |
-| 11.7b | gRPC channel/stub in FastAPI lifespan; Local/gRPC configuration switch |
+| 11.7b-1 | Order command backend setting; gRPC channel managed by FastAPI lifespan (split from 11.7b on 2026-11-22 to keep each lesson commit-sized) |
+| 11.7b-2 | Composition root selects the Local or gRPC gateway from configuration |
 | 11.8a | Validate tool arguments before the execution claim (ADR-015) |
 | 11.8b | Execution state machine: `UNKNOWN`, `FAILED`; handling tool exceptions |
 | 11.8c | Concurrent claim tests on real MySQL |

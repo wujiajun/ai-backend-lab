@@ -20,7 +20,7 @@ This document must be updated when the actual architecture changes.
 
 ## 1A. Verified Architecture Snapshot (2026-11-08)
 
-**Basis:** source inspection at commit `86450b7`. The full test suite (70 tests, run against the `ai_backend_lab_test` MySQL database) passed on 2026-11-08. Day 11.7a (commit `fcab344`) then added unit tests for `GrpcOrderCommandGateway` and a narrow `OrderCommandStub` Protocol; the suite is now 77 tests, all passing. The gateway is still not wired into the composition root. Statements below describe what the code does, not what is planned.
+**Basis:** source inspection at commit `86450b7`. The full test suite (70 tests, run against the `ai_backend_lab_test` MySQL database) passed on 2026-11-08. Day 11.7a (commit `fcab344`) then added unit tests for `GrpcOrderCommandGateway` and a narrow `OrderCommandStub` Protocol; Day 11.7b-1 (`d2b61bf`) added the order command backend setting and gRPC channel lifecycle, and Day 11.7b-2 (`fe6b384`) wired gateway selection into the composition root. As of 2026-12-05 the suite is 85 tests, all passing. Statements below describe what the code does, not what is planned.
 
 ### 1A.1 Layer map
 
@@ -149,8 +149,9 @@ Migrations are in `alembic/versions/`.
 ### 1A.8 Lifecycle and configuration
 
 - `api/app.py::lifespan` creates the `httpx.AsyncClient` and `AsyncOpenAI` client (through `AsyncExitStack`), stores them on `app.state`, and closes them on shutdown; `engine.dispose()` runs in `finally`.
-- **No gRPC channel or stub is created or managed there.**
-- `config.py::load_settings()` reads environment variables. `observability/` provides the request-id middleware and logging.
+- When `ORDER_COMMAND_BACKEND=grpc`, the lifespan also creates a `grpc.aio.insecure_channel(ORDER_COMMAND_GRPC_TARGET)` through the same `AsyncExitStack` and stores it as `app.state.order_command_grpc_channel`; otherwise that attribute is `None`. Creating the channel does not connect, so startup does not depend on the downstream service. No TLS is configured.
+- `config.py::load_settings()` reads environment variables. Order command settings: `order_command_backend` (`OrderCommandBackend = Literal["local", "grpc"]`, default `local`), `order_command_grpc_target`, `order_command_timeout_seconds` (default 3.0). A `model_validator` rejects `grpc` without a target at startup.
+- `composition.py::build_order_command_gateway` is the single place that selects the gateway: `local` -> `LocalOrderCommandGateway`; `grpc` -> `OrderCommandServiceStub(channel)` wrapped in `GrpcOrderCommandGateway` (a per-request stub on the shared channel); `grpc` with no channel raises `RuntimeError` instead of silently falling back. `dependencies.py::get_agent_run_service` passes the settings and `app.state.order_command_grpc_channel` into it. `observability/` provides the request-id middleware and logging.
 - `main.py` is entirely commented out and unused; the application object is `app` in `api/app.py`. The exact server launch command has not been verified.
 
 ### 1A.9 Implementation status
@@ -161,16 +162,17 @@ Migrations are in `alembic/versions/`.
 | Agent loop, approval pause/resume, optimistic locking | Implemented, tested |
 | Tool execution ledger (claim, replay, intent conflict) | Implemented; no dedicated ToolExecutor or SQL store tests yet |
 | Writing `UNKNOWN`, reconciliation, stale-run recovery | Not implemented |
-| `GrpcOrderCommandGateway` and Protobuf contract | Implemented; **not wired into `composition.py` or the lifespan** (composition uses `LocalOrderCommandGateway`) |
+| `GrpcOrderCommandGateway` and Protobuf contract | Implemented, unit-tested with a fake stub |
+| Local/gRPC gateway selection by configuration; channel lifecycle in lifespan | Implemented, tested (default remains `local`); the `dependencies.py` wiring itself has no direct test |
 | Downstream gRPC server and durable downstream deduplication | Not implemented |
 
 ### 1A.10 Known gaps verified in source
 
 1. **Validation after claim.** `GetOrderTool.execute` and `CancelOrderTool.execute` validate their arguments with Pydantic after `ToolExecutor` has already created the `STARTED` record.
-2. **Exceptions leave `STARTED`.** If `tool.execute()` raises, `ToolExecutor` never calls `complete()`, so the record stays `STARTED`. `CancelOrderTool` only catches `OrderCommandNotFoundError` and `OrderCommandRejectedError`; gRPC timeout or unavailability errors (`OrderCommandIntegrationError` subclasses) would propagate. This is latent with the local gateway and becomes real once gRPC is wired in.
+2. **Exceptions leave `STARTED`.** If `tool.execute()` raises, `ToolExecutor` never calls `complete()`, so the record stays `STARTED`. `CancelOrderTool` only catches `OrderCommandNotFoundError` and `OrderCommandRejectedError`; gRPC timeout or unavailability errors (`OrderCommandIntegrationError` subclasses) would propagate. This is latent with the local gateway and becomes real when `ORDER_COMMAND_BACKEND=grpc` (wired since Day 11.7b-2), so the gRPC backend should not be enabled before Day 11.8b.
 3. **Local gateway ignores the idempotency key.** `LocalOrderCommandGateway` does not use `idempotency_key`. Cancelling an already cancelled order raises `OrderCannotBeCancelledError`, which becomes `OrderCommandRejectedError`, so a replayed cancellation is reported as "cannot be cancelled" instead of returning the original success.
 4. **Checkpoint schema evolution.** `AgentState` gained a required `run_id`; checkpoints persisted before that change cannot be deserialized.
-5. **Per-request object graph.** Services are rebuilt on every request; any new long-lived resource (such as a gRPC channel) must live on `app.state` and be passed through `dependencies.py` into `composition.py`.
+5. **Per-request object graph.** Services are rebuilt on every request; long-lived resources (the HTTP and OpenAI clients, the gRPC channel) live on `app.state` and are passed through `dependencies.py` into `composition.py`. Anything that must keep state across requests (for example a future circuit breaker) must follow the same pattern.
 
 ## 2. Architectural Principles
 
